@@ -1,0 +1,422 @@
+[
+    {
+        "id": "07dbaab8d9bffa88",
+        "type": "tab",
+        "label": "Flow 2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "file_read",
+        "type": "file in",
+        "z": "07dbaab8d9bffa88",
+        "name": "Read CSV Log File",
+        "filename": "filename",
+        "filenameType": "msg",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": false,
+        "allProps": false,
+        "x": 590,
+        "y": 320,
+        "wires": [
+            [
+                "csv_parse",
+                "6c7db0c5d5bfe972"
+            ]
+        ]
+    },
+    {
+        "id": "csv_parse",
+        "type": "csv",
+        "z": "07dbaab8d9bffa88",
+        "name": "Parse CSV",
+        "sep": ",",
+        "hdrin": true,
+        "hdrout": "none",
+        "multi": "mult",
+        "ret": "\\n",
+        "temp": "",
+        "skip": "0",
+        "strings": true,
+        "include_empty_strings": false,
+        "include_null_values": false,
+        "x": 790,
+        "y": 280,
+        "wires": [
+            [
+                "line_format",
+                "ee0cafa431a39115"
+            ]
+        ]
+    },
+    {
+        "id": "line_format",
+        "type": "function",
+        "z": "07dbaab8d9bffa88",
+        "name": "Format Line Graph Data",
+        "func": "let readings = [];\nmsg.payload.forEach(row => {\n    if (row.Timestamp && row.Reading) {\n        readings.push({ x: row.Timestamp, y: row.Reading });\n    }\n});\n\n// Structure the data for the ui_chart\nmsg.payload = [{\n    series: [\"Readings\"],      // Series name for the chart\n    data: [readings],          // Array of data points\n    labels: [\"Time\"]           // Label for the X-axis\n}];\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1010,
+        "y": 300,
+        "wires": [
+            [
+                "73c3510e0626393b",
+                "37985fb094a032d8"
+            ]
+        ]
+    },
+    {
+        "id": "73c3510e0626393b",
+        "type": "ui_chart",
+        "z": "07dbaab8d9bffa88",
+        "name": "",
+        "group": "c7ea1633c99af279",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "label": "Photoresistor datatrace",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "Log file not available",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1270,
+        "y": 280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "37985fb094a032d8",
+        "type": "debug",
+        "z": "07dbaab8d9bffa88",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1220,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "ee0cafa431a39115",
+        "type": "debug",
+        "z": "07dbaab8d9bffa88",
+        "name": "debug 4",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 960,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "6c7db0c5d5bfe972",
+        "type": "function",
+        "z": "07dbaab8d9bffa88",
+        "name": "Format bar graph data",
+        "func": "let lines = msg.payload.split(\"\\n\"); // Split the file into lines\nlet series = []; // List of master IDs\nlet data = [];   // List of durations\n\n// Loop through the lines to find master durations\nlines.forEach(line => {\n    if (line.includes(\":\") && line.includes(\"seconds\")) {\n        let parts = line.split(\":\");\n        let master = parts[0].trim(); // Extract master ID\n        let duration = parseFloat(parts[1]); // Extract duration\n\n        series.push(master); // Add master to series\n        data.push([duration]); // Add duration to data\n    }\n});\n\n// Format data for the bar chart\nmsg.payload = [{\n    series: series,\n    data: data,\n    labels: [\"Master Durations\"]\n}];\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 820,
+        "y": 360,
+        "wires": [
+            [
+                "1e6a27ab6384142d",
+                "8923b25594da495e"
+            ]
+        ]
+    },
+    {
+        "id": "1e6a27ab6384142d",
+        "type": "ui_chart",
+        "z": "07dbaab8d9bffa88",
+        "name": "",
+        "group": "c7ea1633c99af279",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "label": "Master Durations",
+        "chartType": "bar",
+        "legend": "true",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "Log file not available",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1050,
+        "y": 340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "8923b25594da495e",
+        "type": "debug",
+        "z": "07dbaab8d9bffa88",
+        "name": "debug 5",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1020,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "e872b80fa528fcf9",
+        "type": "mqtt in",
+        "z": "07dbaab8d9bffa88",
+        "name": "",
+        "topic": "node-red/logfile",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "ad67f810a088da41",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 560,
+        "y": 100,
+        "wires": [
+            [
+                "1f1fa206ee151bef"
+            ]
+        ]
+    },
+    {
+        "id": "1f1fa206ee151bef",
+        "type": "json",
+        "z": "07dbaab8d9bffa88",
+        "name": "Parse Json",
+        "property": "payload",
+        "action": "str",
+        "pretty": false,
+        "x": 750,
+        "y": 100,
+        "wires": [
+            [
+                "720588ad1a70ac9f"
+            ]
+        ]
+    },
+    {
+        "id": "bf249e6f62925ec0",
+        "type": "debug",
+        "z": "07dbaab8d9bffa88",
+        "name": "debug 6",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 840,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "5feff809cdda4d0f",
+        "type": "ui_dropdown",
+        "z": "07dbaab8d9bffa88",
+        "name": "Log File dropdown",
+        "label": "Select Log File",
+        "tooltip": "",
+        "place": "Select Log File",
+        "group": "c7ea1633c99af279",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "multiple": false,
+        "options": [],
+        "payload": "",
+        "topic": "topic",
+        "topicType": "msg",
+        "className": "",
+        "x": 1230,
+        "y": 100,
+        "wires": [
+            [
+                "215aa69bf585ef5f"
+            ]
+        ]
+    },
+    {
+        "id": "720588ad1a70ac9f",
+        "type": "function",
+        "z": "07dbaab8d9bffa88",
+        "name": "Add file to dropdown option",
+        "func": "// Retrieve the current dropdown options from Node-RED context\nlet currentOptions = context.get(\"dropdownOptions\") || [];\n\n// Get the new log file name from the incoming message\nlet newLogFile = msg.payload;\n\n// Extract the file name from the full path\nlet fileName = newLogFile.split(\"/\").pop();\n\n// Add the new log file to the options\nlet newOption = {};\nnewOption[fileName] = newLogFile; // Create an object in { \"label\": \"value\" } format\ncurrentOptions.push(newOption);  // Append to the options array\n\n// Save the updated options back to context\ncontext.set(\"dropdownOptions\", currentOptions);\n\n// Pass the updated options to the dropdown\nmsg.options = currentOptions;\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 980,
+        "y": 100,
+        "wires": [
+            [
+                "5feff809cdda4d0f",
+                "b00656b2bac277f0"
+            ]
+        ]
+    },
+    {
+        "id": "b00656b2bac277f0",
+        "type": "debug",
+        "z": "07dbaab8d9bffa88",
+        "name": "debug 7",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1200,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "215aa69bf585ef5f",
+        "type": "function",
+        "z": "07dbaab8d9bffa88",
+        "name": "Set csv filename",
+        "func": "// Set msg.filename to the selected file path from the dropdown\nmsg.filename = msg.payload; // msg.payload contains the selected file path\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 200,
+        "wires": [
+            [
+                "file_read",
+                "bf249e6f62925ec0"
+            ]
+        ]
+    },
+    {
+        "id": "c7ea1633c99af279",
+        "type": "ui_group",
+        "name": "",
+        "tab": "e2d025a17d7a59a0",
+        "order": 1,
+        "disp": true,
+        "width": "8",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "ad67f810a088da41",
+        "type": "mqtt-broker",
+        "name": "rbpi_broker",
+        "broker": "localhost",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "e2d025a17d7a59a0",
+        "type": "ui_tab",
+        "name": "Lightswarm Monitoring Dashboard",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    }
+]
